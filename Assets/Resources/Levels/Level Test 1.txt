@@ -1,1 +1,1 @@
-one,two,three,four
+Tablespoon,Butter,Heated Pan,Coat Pan,Crack 2 eggs,grab spatula,scramble eggs,cook,until golden,no liquid,serve
