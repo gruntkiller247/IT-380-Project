@@ -3,6 +3,9 @@ using UnityEngine;
 using TMPro;
 using System.Collections.Generic;
 using UnityEngine.UI;
+using EasyTextEffects.Effects;
+using EasyTextEffects;
+
 
 
 
@@ -36,6 +39,11 @@ public class UIHandler : MonoBehaviour
 
     private static Transform sliderTransform = null;
 
+
+
+   
+
+    
     public enum ChefVals
     {
         CV_POS = 0,
@@ -74,6 +82,8 @@ public class UIHandler : MonoBehaviour
                 Debug.LogError("UIHandler failed to find the InputHandler!");
             }
         }
+
+       
 
         /*
         if(toggle == null)
@@ -321,6 +331,7 @@ public class UIHandler : MonoBehaviour
         UnityEngine.Object[] file;
         String temp = "";
         int c;
+        TextEffect te;
 
 
         chefBox = GetChefTextFromCurrentUI();
@@ -374,6 +385,21 @@ public class UIHandler : MonoBehaviour
                     c = UnityEngine.Random.Range(0,chefPosWords.Count);
                     text.text = chefPosWords[c];
                 }
+
+                te = text.GetComponent<TextEffect>();
+
+
+                if(te != null)
+                {
+                    te.StopAllEffects();
+                    te.Refresh();
+                    te.StartManualEffect("green");
+                    
+                }
+                else
+                {
+                    Debug.LogError("Bad Jeer TE is NULL!");
+                }
                 
 
 
@@ -408,6 +434,20 @@ public class UIHandler : MonoBehaviour
                 {
                     c = UnityEngine.Random.Range(0,chefNegWords.Count);
                     text.text = chefNegWords[c];
+                }
+
+                te = text.GetComponent<TextEffect>();
+
+
+                if(te != null)
+                {
+                    te.StopAllEffects();
+                    te.Refresh();
+                    te.StartManualEffect("red");
+                }
+                else
+                {
+                    Debug.LogError("Bad Jeer TE is NULL!");
                 }
 
                 break;

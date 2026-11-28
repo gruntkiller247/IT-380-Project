@@ -5,6 +5,7 @@ using Unity.VisualScripting;
 using System;
 using UnityEditor.Search;
 
+
 public class InputHandler : MonoBehaviour
 {
     private TMP_Text  text;                                     //text.text is each symbol written by the player displayed with color
@@ -63,8 +64,6 @@ public class InputHandler : MonoBehaviour
         {
             //Debug.Log("Green: " + numGreen);
             //Debug.Log("Word Length: " + currentWord);
-
-
 
             if(uiUpdated == true)
             {
@@ -176,6 +175,7 @@ public class InputHandler : MonoBehaviour
                                 uiHandler.EndLevel(missedChars,inputStartTime);
                             }
                             
+                           
 
 
 
@@ -262,6 +262,7 @@ public class InputHandler : MonoBehaviour
 
         missedChars = 0;
         inputStartTime = 0;
+
     }
 
     public void StartInputHandler()
@@ -272,6 +273,7 @@ public class InputHandler : MonoBehaviour
 
         missedChars = 0;
         inputStartTime = Time.time;  
+
     }
 
     /*
