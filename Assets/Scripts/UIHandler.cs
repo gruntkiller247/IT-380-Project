@@ -191,6 +191,18 @@ public class UIHandler : MonoBehaviour
         StartLevel("Level Test " + levelDifficulty.ToString());
     }
 
+    public void ToSunnySideEggs()
+    {
+        DeactivateThenActivate(GetTransformByName("Level sunnyEggs"));
+        StartLevel("SunnySideEggs " + levelDifficulty.ToString());
+    }
+
+    public void ToLevel1()
+    {
+        DeactivateThenActivate(GetTransformByName("Level 1"));
+        StartLevel("Level 1 " + levelDifficulty.ToString());
+    }
+
     /*
     public void ToTestLevel2()
     {
@@ -338,7 +350,7 @@ public class UIHandler : MonoBehaviour
 
         if(chefBox == null)
         {
-            Debug.Log("Failed to find the chef's box!");
+            Debug.LogError("Failed to find the chef's box!");
             return;
         }
 
