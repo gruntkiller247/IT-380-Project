@@ -1,1 +1,8 @@
-https://github.com/LeiQiaoZhi/Easy-Text-Effects-for-Unity
+Text Effect Lib:
+	https://github.com/LeiQiaoZhi/Easy-Text-Effects-for-Unity
+
+Bubble Font:
+	https://www.fontspace.com/bubble-sans-font-f137446
+
+Anton Font:
+	https://github.com/googlefonts/AntonFont.git
