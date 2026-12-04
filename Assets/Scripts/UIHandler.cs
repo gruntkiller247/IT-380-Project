@@ -278,10 +278,12 @@ public class UIHandler : MonoBehaviour
             final = final + word + ",";
             count++;
         }
+        final = final.Substring(0,final.Length-1);
 
         if(count <= 1)
         {
             Debug.Log("Cannot save level, edge case of size!");
+            AlertNoSave();
             return;
         }
 
@@ -310,7 +312,9 @@ public class UIHandler : MonoBehaviour
         {
             Debug.LogError("File Operation error!\n" + e.Message);
         }
-
+        Debug.Log("Level Saved Successfully!");
+        ShutOffAlerts();
+        Debug.Log("");
         
     }
 
@@ -318,6 +322,7 @@ public class UIHandler : MonoBehaviour
 
     public void ToLevelSelect()
     {
+        LevelHandler.SetCustom(false);
         DeactivateThenActivate(GetTransformByName("Level Select"));   
     }
 
@@ -782,7 +787,7 @@ public class UIHandler : MonoBehaviour
 
         foreach (Transform child in thing.GetComponentsInChildren<Transform>(true))
         {
-            if(child.name != "- no")
+            if(child.name != "- no" && child.name != "- no2")
             {
                 child.gameObject.SetActive(true);
             }
@@ -920,6 +925,40 @@ public class UIHandler : MonoBehaviour
     public static string GetCustomLevelName()
     {
         return nameCustomLevel;
+    }
+
+    public static void ShutOffAlerts()
+    {
+        Transform trans = null;
+        trans = GetTransformByName("- no2");
+
+        if(trans != null)
+        {
+            trans.gameObject.SetActive(false);
+        }
+
+        trans = GetTransformByName("- no");
+
+        if(trans != null)
+        {
+            trans.gameObject.SetActive(false);
+        }
+    }
+
+    public static void AlertNoSave()
+    {
+        Transform trans = null;
+        trans = GetTransformByName("- no2");
+
+        if(trans != null)
+        {
+            //self.ReturnToLevelSelect();
+            trans.gameObject.SetActive(true);
+        }
+        else
+        {
+            Debug.LogError("Failed to find - no2");
+        }
     }
 
     public static void AlertNoCustomLevel()

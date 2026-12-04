@@ -89,10 +89,12 @@ public class InputHandler : MonoBehaviour
                 if(temp.Length != 0)
                 {
                     text.text = temp[0].ToString();
+                    colorlessText = text.text;
                 }
                 else
                 {
                     text.text = "";
+                    colorlessText = "";
                 }
                 
 
