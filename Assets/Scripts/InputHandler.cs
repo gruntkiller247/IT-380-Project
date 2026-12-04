@@ -4,6 +4,7 @@ using TMPro.EditorUtilities;
 using Unity.VisualScripting;
 using System;
 using UnityEditor.Search;
+using System.IO;
 
 
 public class InputHandler : MonoBehaviour
@@ -35,6 +36,10 @@ public class InputHandler : MonoBehaviour
     private float inputStartTime = 0f;
 
     private static bool isHardcore = false;
+
+    public static bool isLevelEditor = false;
+
+    public static string customLevel = "";
     
 
     //This script speaks to the UIHandler and ask how the game should be handled
@@ -58,12 +63,76 @@ public class InputHandler : MonoBehaviour
     void Update()
     {
         Transform trans;
+        UnityEngine.Object[]  temp = null;
+        TextAsset asset;
+
         trans = UIHandler.GetTypingTextFromCurrentUI();
 
-        if(trans != null && inUse == true)
+        if(isLevelEditor == true)
         {
+            //Debug.Log("Starting Level Editor!");
+
+            if(uiUpdated == true)
+            {
+                text = LookForText(trans);
+
+                if(text == null)
+                {
+                    Debug.LogError("Text is NULL!");
+                }
+
+                //Legally, this should be done by the Level Handler, but shit was wonky when I wrote this! - ME
+                //text.text = UIHandler.GetAllWordsInLevel();
+                temp = Resources.LoadAll("Levels/" + UIHandler.GetCustomLevelName(),typeof(TextAsset));
+                //Debug.Log(temp[0].ToString());
+
+                if(temp.Length != 0)
+                {
+                    text.text = temp[0].ToString();
+                }
+                else
+                {
+                    text.text = "";
+                }
+                
+
+                uiUpdated = false;
+            }
+
+
+            foreach (char c in Input.inputString)
+            {
+                if(c == '\r')
+                {
+                    //DO NOT ALLOW THE ENTER INPUT TO BE ACCEPTED!
+                    //IT BREAKS MANY THINGS NO MATTER HOW MANY TIMES I FIX IT!
+                }
+                else if (c == '\b') // has backspace/delete been pressed?
+                {                        
+                    
+                    if(colorlessText.Length != 0)
+                    {
+                        colorlessText = colorlessText.Substring(0, colorlessText.Length - 1);
+                    }
+                    text.text = colorlessText;
+
+                }
+                else
+                {
+                    colorlessText +=  c;
+                    text.text += c;
+                    //Debug.Log("\nColorless: " + colorlessText);
+                    //Debug.Log("Text.text: " + text.text + "\n");
+                }
+            }
+        }
+        else if(trans != null && inUse == true)
+        {
+            //Inside a normal level!
             //Debug.Log("Green: " + numGreen);
             //Debug.Log("Word Length: " + currentWord);
+
+            //Debug.Log("Playing a normal level!");
 
             if(uiUpdated == true)
             {
@@ -260,6 +329,8 @@ public class InputHandler : MonoBehaviour
         needUpdateWord = false;
         uiUpdated = false;  
 
+        isLevelEditor = false;
+
         missedChars = 0;
         inputStartTime = 0;
 
@@ -268,11 +339,23 @@ public class InputHandler : MonoBehaviour
     public void StartInputHandler()
     {
         inUse = true;
-        needUpdateWord = true;
-        uiUpdated = true;  
 
-        missedChars = 0;
-        inputStartTime = Time.time;  
+        if(UIHandler.IsCustom() == false)
+        {
+            needUpdateWord = true;
+            uiUpdated = true;  
+
+            missedChars = 0;
+            inputStartTime = Time.time;
+            isLevelEditor = false; 
+        }
+        else
+        {
+            isLevelEditor = true;
+        }
+ 
+
+        
 
     }
 

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using UnityEngine.UI;
 using EasyTextEffects.Effects;
 using EasyTextEffects;
+using System.IO;
 
 
 
@@ -23,6 +24,7 @@ public class UIHandler : MonoBehaviour
     [SerializeField] static String nameOfHardcoreToggle = "Toggle";
 
     [SerializeField] static String nameOfSlider = "Slider";
+    [SerializeField] static String nameCustomLevel = "customLevel";
 
     //[SerializeField] Toggle toggle;
     private static Transform[] elements; 
@@ -39,6 +41,7 @@ public class UIHandler : MonoBehaviour
 
     private static Transform sliderTransform = null;
 
+    private static string filePath;
 
 
    
@@ -82,6 +85,8 @@ public class UIHandler : MonoBehaviour
                 Debug.LogError("UIHandler failed to find the InputHandler!");
             }
         }
+
+        filePath = Application.dataPath + "/Resources/Levels/" + nameCustomLevel + ".txt";
 
        
 
@@ -217,6 +222,74 @@ public class UIHandler : MonoBehaviour
     }
     */
 
+    public static void SaveLevelEditor()
+    {
+        Transform trans;
+        TMP_Text text;
+        List<string> words;
+        String final = "";
+        
+
+        if(filePath == null)
+        {
+            Debug.LogError("File Path to save to is NULL!");
+            return;
+        }
+
+        //Debug.Log("File Path: " + filePath);
+
+        trans = GetTypingTextFromCurrentUI();
+
+        if(trans == null)
+        {
+            Debug.LogError("Typing box is NULL when trying to save level editor!");
+            return;
+        }
+
+        text = trans.GetComponent<TMP_Text>();
+
+        if(text == null)
+        {
+            Debug.LogError("Typing box text is NULL in save level!");
+            return;
+        }
+
+        words = new List<string>(text.text.Split(","));
+
+        foreach(String word in words)
+        {
+            final = final + word + ",";
+        }
+
+        try
+        {
+            if(File.Exists(filePath))
+            {
+                //Debug.Log("File to save custom level exist! Appending to it!");
+
+                using (StreamWriter writer = new StreamWriter(filePath,false))
+                {
+                    writer.Write(final);
+                }
+            }
+            else
+            {
+                //Debug.Log("File does not exist to save to! Creating it!");
+
+                using (StreamWriter writer = new StreamWriter(filePath,false))
+                {
+                    writer.Write(final);
+                }
+            }
+        }
+        catch(IOException e)
+        {
+            Debug.LogError("File Operation error!\n" + e.Message);
+        }
+
+        
+    }
+
     
 
     public void ToLevelSelect()
@@ -242,9 +315,11 @@ public class UIHandler : MonoBehaviour
 
         
         levelHandler.SetInLevel(false);
+        LevelHandler.SetCustom(false);
         
         if(numCharMistakes == -1)
         {
+            //LevelHandler.SetCustom(false);
             goto skip;
         }
 
@@ -334,6 +409,17 @@ public class UIHandler : MonoBehaviour
         //Must call the stack in this order!
         inputHandler.StartInputHandler();
         levelHandler.StartLevelHandler(levelName);
+    }
+
+    public void ToLevelEditor()
+    {
+        DeactivateThenActivate(GetTransformByName("Custom Level"));
+
+        //Must start the level before the input handler for custom level!
+        LevelHandler.SetCustom(true);
+        levelHandler.StartLevelHandler("custom");
+
+        inputHandler.StartInputHandler();
     }
 
     static public void UpdateChefWord(ChefVals val)
@@ -798,6 +884,14 @@ public class UIHandler : MonoBehaviour
         return null;
     }
 
+    public static bool IsCustom()
+    {
+        return LevelHandler.GetCustom();
+    }
 
+    public static String GetCustomLevelName()
+    {
+        return nameCustomLevel;
+    }
 
 }

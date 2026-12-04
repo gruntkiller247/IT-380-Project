@@ -6,7 +6,7 @@ public class LevelHandler : MonoBehaviour
 {
     [SerializeField]  bool inLevel = false;
 
-    private string[] words = {"Apple"};//{"Apple", "Bacon", "Cups"};
+    private static string[] words = {"Apple"};//{"Apple", "Bacon", "Cups"};
     //[SerializeField] string currentWord = null;
 
     private static int index = 0;
@@ -14,6 +14,8 @@ public class LevelHandler : MonoBehaviour
     public static bool updateWord = false;
 
     private Object[] levelText;
+
+    private static bool isCustom = false;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -107,20 +109,27 @@ public class LevelHandler : MonoBehaviour
             Debug.LogError("Illegel level name given! No level can start!");
             return;
         }
-
-        levelText = Resources.LoadAll("Levels/" + levelName,typeof(TextAsset));
-
-        if(levelText == null)
+        else if(levelName == "custom")
         {
-            Debug.LogError("Failed to load the levelText file!");
-            return;
-        }
-        else
-        {
-            //words = new string[levelText[0].ToString().Length];
-            //Needs to be rewritten. Length is too long needs to be equal to num words
-            
-            for(c = 0;c < levelText[0].ToString().Length;c++)
+            Debug.Log("Level Editor is starting!");
+            /*
+            Debug.Log(UIHandler.GetCustomLevelName() +".txt");
+
+            levelText = Resources.LoadAll("Levels/" + UIHandler.GetCustomLevelName() + ".txt", typeof(TextAsset));
+
+            if(levelText == null)
+            {
+                Debug.LogError("Failed to load the custom levelText File!");
+                return;
+            }
+            else if(levelText.Length == 0)
+            {
+                Debug.LogError("levelText length is 0!");
+                return;
+            }
+
+
+            for (c = 0; c < levelText.Length; c++)
             {
                 //Debug.Log(levelText[0].ToString()[c]);
                 if(levelText[0].ToString()[c].CompareTo(',') != 0)
@@ -138,18 +147,68 @@ public class LevelHandler : MonoBehaviour
             wordList.Add(temp);
 
             words = wordList.ToArray();
+            */
+
+            isCustom = true;
+        }
+        else
+        {
+            levelText = Resources.LoadAll("Levels/" + levelName,typeof(TextAsset));
+
+            if(levelText == null)
+            {
+                Debug.LogError("Failed to load the levelText file!");
+                return;
+            }
+            else
+            {
+                //words = new string[levelText[0].ToString().Length];
+                //Needs to be rewritten. Length is too long needs to be equal to num words
+                
+                for(c = 0;c < levelText[0].ToString().Length;c++)
+                {
+                    //Debug.Log(levelText[0].ToString()[c]);
+                    if(levelText[0].ToString()[c].CompareTo(',') != 0)
+                    {
+                        temp = temp + levelText[0].ToString()[c];
+                    }
+                    else
+                    {
+                        //Hit a csv spot
+                        //words[c] = temp;
+                        wordList.Add(temp);
+                        temp = "";
+                    }
+                }
+                wordList.Add(temp);
+
+                words = wordList.ToArray();
+
+            }
+
 
         }
+        
+        inLevel = true;
 
         
-
-        inLevel = true;
     }
 
     public void StopLevelHandler()
     {
         inLevel = false;
         index = 0;
+        isCustom = false;
+    }
+
+    public static void SetCustom(bool inBool)
+    {
+        isCustom = inBool;
+    }
+
+    public static bool GetCustom()
+    {
+        return isCustom;
     }
 
 }
