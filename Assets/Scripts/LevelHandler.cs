@@ -158,9 +158,10 @@ public class LevelHandler : MonoBehaviour
             if(levelText == null)
             {
                 Debug.LogError("Failed to load the levelText file!");
+                UIHandler.AlertNoCustomLevel();
                 return;
             }
-            else
+            else if (levelText.Length != 0)
             {
                 //words = new string[levelText[0].ToString().Length];
                 //Needs to be rewritten. Length is too long needs to be equal to num words
@@ -184,6 +185,13 @@ public class LevelHandler : MonoBehaviour
 
                 words = wordList.ToArray();
 
+            }
+            else
+            {
+                //Debug.LogError("Found a level .txt but it has a length of 0!");
+                UIHandler.AlertNoCustomLevel();
+                //Need to set the level to default to the level select!
+                return;
             }
 
 

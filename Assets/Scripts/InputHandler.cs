@@ -352,6 +352,7 @@ public class InputHandler : MonoBehaviour
         else
         {
             isLevelEditor = true;
+            uiUpdated = true;  
         }
  
 

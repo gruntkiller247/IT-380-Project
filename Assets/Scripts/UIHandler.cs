@@ -6,12 +6,14 @@ using UnityEngine.UI;
 using EasyTextEffects.Effects;
 using EasyTextEffects;
 using System.IO;
+using Unity.VisualScripting;
 
 
 
 
 public class UIHandler : MonoBehaviour
 {
+    private static UIHandler self = null;
     [SerializeField] Canvas menus;
 
     [SerializeField] static String nameOfTypingBox = "Typing";
@@ -56,6 +58,15 @@ public class UIHandler : MonoBehaviour
 
     void Start()
     {
+        if(self == null)
+        {
+            self = this;
+        }
+        else
+        {
+            Destroy(this);
+        }
+
         chefPosWords = new List<string>();
         chefNegWords = new List<string>();
         
@@ -208,6 +219,12 @@ public class UIHandler : MonoBehaviour
         StartLevel("Level 1 " + levelDifficulty.ToString());
     }
 
+    public void ToCustomLevel()
+    {
+        DeactivateThenActivate(GetTransformByName("Actual Custom Level"));
+        StartLevel(nameCustomLevel);
+    }
+
     /*
     public void ToTestLevel2()
     {
@@ -227,8 +244,8 @@ public class UIHandler : MonoBehaviour
         Transform trans;
         TMP_Text text;
         List<string> words;
-        String final = "";
-        
+        string final = "";
+        int count = 0;
 
         if(filePath == null)
         {
@@ -256,9 +273,16 @@ public class UIHandler : MonoBehaviour
 
         words = new List<string>(text.text.Split(","));
 
-        foreach(String word in words)
+        foreach(string word in words)
         {
             final = final + word + ",";
+            count++;
+        }
+
+        if(count <= 1)
+        {
+            Debug.Log("Cannot save level, edge case of size!");
+            return;
         }
 
         try
@@ -758,7 +782,11 @@ public class UIHandler : MonoBehaviour
 
         foreach (Transform child in thing.GetComponentsInChildren<Transform>(true))
         {
-            child.gameObject.SetActive(true);
+            if(child.name != "- no")
+            {
+                child.gameObject.SetActive(true);
+            }
+            
         }
     }
 
@@ -874,7 +902,7 @@ public class UIHandler : MonoBehaviour
 
         foreach(Transform element in elements)
         {
-            if(String.Equals(element.name,nameOfSlider))
+            if(string.Equals(element.name,nameOfSlider))
             {
                 slider = element.GetComponent<Slider>();
                 return slider;
@@ -889,9 +917,25 @@ public class UIHandler : MonoBehaviour
         return LevelHandler.GetCustom();
     }
 
-    public static String GetCustomLevelName()
+    public static string GetCustomLevelName()
     {
         return nameCustomLevel;
+    }
+
+    public static void AlertNoCustomLevel()
+    {
+        Transform trans = null;
+        trans = GetTransformByName("- no");
+
+        if(trans != null)
+        {
+            self.ReturnToLevelSelect();
+            trans.gameObject.SetActive(true);
+        }
+        else
+        {
+            Debug.LogError("Failed to find the AlertNoCustomLevel transform!");
+        }
     }
 
 }
