@@ -1,25 +1,82 @@
 using System;
 using UnityEngine;
 using TMPro;
+using System.Collections.Generic;
+using UnityEngine.UI;
+using EasyTextEffects.Effects;
+using EasyTextEffects;
+using System.IO;
 using Unity.VisualScripting;
+
+
+
 
 public class UIHandler : MonoBehaviour
 {
+    private static UIHandler self = null;
     [SerializeField] Canvas menus;
 
     [SerializeField] static String nameOfTypingBox = "Typing";
     [SerializeField] static String nameOfWordBox = "Word";
 
     [SerializeField] static String nameOfResultsBox = "Score";
+
+    [SerializeField] static String nameOfChefBox = "Chef Text";
+
+    [SerializeField] static String nameOfHardcoreToggle = "Toggle";
+
+    [SerializeField] static String nameOfSlider = "Slider";
+    [SerializeField] static String nameCustomLevel = "customLevel";
+
+    //[SerializeField] Toggle toggle;
     private static Transform[] elements; 
     
     private LevelHandler levelHandler;
     private InputHandler inputHandler;
+
+    private static List<string> chefPosWords;
+    private static List<string> chefNegWords; 
+
+    private static int levelDifficulty = 0;
+
+    private static Slider slider = null;
+
+    private static Transform sliderTransform = null;
+
+    private static string filePath;
+
+
+   
+
+    
+    public enum ChefVals
+    {
+        CV_POS = 0,
+        CV_NEG,
+    }
+
+
     void Start()
     {
+        if(self == null)
+        {
+            self = this;
+        }
+        else
+        {
+            Destroy(this);
+        }
+
+        chefPosWords = new List<string>();
+        chefNegWords = new List<string>();
+        
         if(elements == null)
         {
             elements = menus.GetComponentsInChildren<Transform>(true);
+            if(elements == null)
+            {
+                Debug.LogError("UI Handler failed to get elements in the Canvas!");
+            }
         }
 
         if(levelHandler == null)
@@ -27,7 +84,7 @@ public class UIHandler : MonoBehaviour
             levelHandler = GetComponent<LevelHandler>();
             if(levelHandler == null)
             {
-                Debug.LogError("Input handler failed to get LevelHandler!");
+                Debug.LogError("UIhandler failed to get LevelHandler!");
             }
         }
 
@@ -39,19 +96,46 @@ public class UIHandler : MonoBehaviour
                 Debug.LogError("UIHandler failed to find the InputHandler!");
             }
         }
-    }
 
-    // Update is called once per frame
-    void Update()
+        filePath = Application.dataPath + "/Resources/Levels/" + nameCustomLevel + ".txt";
+
+       
+
+        /*
+        if(toggle == null)
+        {
+            toggle = GetToggle();
+            if(toggle == null)
+            {
+                Debug.LogError("Failed to find refrence to Hardcore Toggle!");
+            }
+        }
+        */
+    }
+    
+    /*
+    private static Toggle GetToggle()
     {
+        if(elements == null)
+        {
+            Debug.LogError("Cannot look for Toggle when elements is null!");
+            return null;
+        }
+
+        foreach(Transform element in elements)
+        {
+            //Debug.Log(element.name);
+            if(string.Equals(element.name,nameOfHardcoreToggle))
+                return element.GetComponent<Toggle>();
+        }
         
+        return null;
     }
+    */
 
-    public void ReturnToLevelSelect()
-    {
-        DeactivateThenActivate(GetTransformByName("Level Select"));
-    }
 
+
+    /*
     public void ToEasyLevel()
     {
         DeactivateThenActivate(GetTransformByName("Level Easy"));
@@ -66,19 +150,9 @@ public class UIHandler : MonoBehaviour
     {
         DeactivateThenActivate(GetTransformByName("Level Hard"));
     }
+    */
 
-    public void ToTestLevel()
-    {
-        DeactivateThenActivate(GetTransformByName("Level Test"));
-        StartLevel("Level Test");
-    }
-
-
-    public void ToLevelSelect()
-    {
-        DeactivateThenActivate(GetTransformByName("Level Select"));   
-    }
-
+    /*
     public void ToTutorial()
     {
         Transform thing;
@@ -95,32 +169,178 @@ public class UIHandler : MonoBehaviour
         DeactivateThenActivate(thing);
         
     }
+    */
+
+    public static void SliderChange()
+    {
+        Transform trans;
+        levelDifficulty = (int) GetSlider().value;
+
+        trans = GetSliderTextTransform();
+
+        if(trans != null)
+        {
+            trans.GetComponent<TMP_Text>().text = levelDifficulty.ToString();
+            
+        }
+        else
+        {
+            Debug.LogError("Failed to find the text box for Slider's Difficulty!");
+        }
+    }
+
+    public static void ToggleHardcoreMode()
+    {
+        InputHandler.SetHardcore();
+    }
+
+    public void ReturnToLevelSelect()
+    {
+        DeactivateThenActivate(GetTransformByName("Level Select"));
+        EndLevel(-1,-1);
+    }
+
+    public void ToTestLevel()
+    {
+        //Debug.Log("Level Test " + levelDifficulty.ToString());
+        DeactivateThenActivate(GetTransformByName("Level Test"));
+        StartLevel("Level Test " + levelDifficulty.ToString());
+    }
+
+    public void ToSunnySideEggs()
+    {
+        DeactivateThenActivate(GetTransformByName("Level sunnyEggs"));
+        StartLevel("SunnySideEggs " + levelDifficulty.ToString());
+    }
+
+    public void ToLevel1()
+    {
+        DeactivateThenActivate(GetTransformByName("Level 1"));
+        StartLevel("Level 1 " + levelDifficulty.ToString());
+    }
+
+    public void ToCustomLevel()
+    {
+        DeactivateThenActivate(GetTransformByName("Actual Custom Level"));
+        StartLevel(nameCustomLevel);
+    }
 
     /*
-
-    */
-    public static Transform GetResultsTextFromCurrentUI()
+    public void ToTestLevel2()
     {
-        Transform currentActive = GetActiveUI();
-        
-        
-        foreach(Transform element in currentActive)
-        {
-            
-            if(string.Equals(element.name,nameOfResultsBox))
-            {
-                return element;
-            }
+        DeactivateThenActivate(GetTransformByName("Level Test 2"));
+        StartLevel("Level Test" + levelDifficulty.ToString());
+    }
 
+    public void ToTestLevel3()
+    {
+        DeactivateThenActivate(GetTransformByName("Level Test 3"));
+        StartLevel("Level Test" + levelDifficulty.ToString());
+    }
+    */
+
+    public static void SaveLevelEditor()
+    {
+        Transform trans;
+        TMP_Text text;
+        List<string> words;
+        string final = "";
+        int count = 0;
+
+        if(filePath == null)
+        {
+            Debug.LogError("File Path to save to is NULL!");
+            return;
         }
 
-        return null;
+        //Debug.Log("File Path: " + filePath);
+
+        trans = GetTypingTextFromCurrentUI();
+
+        if(trans == null)
+        {
+            Debug.LogError("Typing box is NULL when trying to save level editor!");
+            return;
+        }
+
+        text = trans.GetComponent<TMP_Text>();
+
+        if(text == null)
+        {
+            Debug.LogError("Typing box text is NULL in save level!");
+            return;
+        }
+
+        words = new List<string>(text.text.Split(","));
+
+        foreach(string word in words)
+        {
+            if(word.Length == 0)
+            {
+                Debug.Log("WORD LENGTH WAS 0! SKIPPING!");
+                continue;
+            }
+            final = final + word + ",";
+            count++;
+        }
+        if(final.Length > 1)
+            final = final.Substring(0,final.Length-1);
+
+        if(count <= 1 || count > final.Length)
+        {
+            Debug.Log("Cannot save level, edge case of size!");
+            Debug.Log("Count: " + count + "\nfinal: " + final +"finalLength: " + final.Length);
+            AlertNoSave();
+            return;
+        }
+
+        try
+        {
+            if(File.Exists(filePath))
+            {
+                //Debug.Log("File to save custom level exist! Appending to it!");
+
+                using (StreamWriter writer = new StreamWriter(filePath,false))
+                {
+                    writer.Write(final);
+                }
+            }
+            else
+            {
+                //Debug.Log("File does not exist to save to! Creating it!");
+
+                using (StreamWriter writer = new StreamWriter(filePath,false))
+                {
+                    writer.Write(final);
+                }
+            }
+        }
+        catch(IOException e)
+        {
+            Debug.LogError("File Operation error!\n" + e.Message);
+        }
+        Debug.Log("Level Saved Successfully!");
+        ShutOffAlerts();
+        //Debug.Log("");
+        
+    }
+
+    
+
+    public void ToLevelSelect()
+    {
+        LevelHandler.SetCustom(false);
+        DeactivateThenActivate(GetTransformByName("Level Select"));   
     }
 
     
     /*
         Called by InputHandler when the game ends normally.
         Recieves number of mistakes made and the time when the input manager was started for grading
+        When a level is ended early, use this function but give numCharMistakes -1
+        When it recieves -1 that means another UI button is trying to move the game to somewhere that is not the results screen
+        Such as the level select menu
+        This function then just needs to stop the game!
     */
     public void EndLevel(int numCharMistakes, float levelStartTime)
     {
@@ -129,7 +349,16 @@ public class UIHandler : MonoBehaviour
         TMP_Text text;
         //Debug.Log("Level is over!");
 
+        
         levelHandler.SetInLevel(false);
+        LevelHandler.SetCustom(false);
+        
+        if(numCharMistakes == -1)
+        {
+            //LevelHandler.SetCustom(false);
+            goto skip;
+        }
+
         //Need to then open the UI to the results screen!
         DeactivateThenActivate(GetTransformByName("Results")); 
 
@@ -140,7 +369,7 @@ public class UIHandler : MonoBehaviour
         if(element != null)
         {
             
-            endText = "You made: " + numCharMistakes + " mistakes!\nYou took " +  ((Time.time - levelStartTime)).ToString() + " seconds!"; 
+            endText = "You made: " + numCharMistakes + " mistakes!\nYou took " +  ((Time.time - levelStartTime)).ToString("0.##") + " seconds!"; 
             
             element = GetNamedTextFromCurrentUI("Score");
 
@@ -165,6 +394,9 @@ public class UIHandler : MonoBehaviour
         {
             Debug.LogError("Failed to find the active UI for results!");
         }
+
+        skip:
+
         levelHandler.StopLevelHandler();
         inputHandler.StopInputHandler();
     }
@@ -175,6 +407,7 @@ public class UIHandler : MonoBehaviour
         Recieves a string that is the name of the screen to go to. IE "Home"
         Deactives the current level + stops the input manager. Does not change the UI menu!
         Returns nothing.
+        Not currently used, end level has taken over use cases
     */
     public void StopLevel(String levelName)
     {
@@ -198,6 +431,7 @@ public class UIHandler : MonoBehaviour
     */
     public void StartLevel(String levelName)
     {
+        /*
         Transform level;
         level = GetTransformByName(levelName);
 
@@ -206,16 +440,164 @@ public class UIHandler : MonoBehaviour
             Debug.LogError("Start Level failed to find a level! Nothing was started!");
             return;
         }
+        */
 
         //Must call the stack in this order!
         inputHandler.StartInputHandler();
         levelHandler.StartLevelHandler(levelName);
     }
 
+    public void ToLevelEditor()
+    {
+        DeactivateThenActivate(GetTransformByName("Custom Level"));
+
+        //Must start the level before the input handler for custom level!
+        LevelHandler.SetCustom(true);
+        levelHandler.StartLevelHandler("custom");
+
+        inputHandler.StartInputHandler();
+    }
+
+    static public void UpdateChefWord(ChefVals val)
+    {
+        Transform chefBox;
+        TMP_Text text;
+        UnityEngine.Object[] file;
+        String temp = "";
+        int c;
+        TextEffect te;
+
+
+        chefBox = GetChefTextFromCurrentUI();
+
+        if(chefBox == null)
+        {
+            Debug.LogError("Failed to find the chef's box!");
+            return;
+        }
+
+        text = chefBox.GetComponent<TMP_Text>();
+
+        if(text == null)
+        {
+            Debug.LogError("Failed to find the chef box's TMP_Text component!");
+            return;        
+        }
+        
+
+
+        switch(val)
+        {
+            case ChefVals.CV_POS:
+
+                if(chefPosWords.Count == 0)
+                {
+                    //Load it
+                    file = Resources.LoadAll("Chef/Jeers Good",typeof(TextAsset));
+                    //file[0] = Good!,Love!
+
+                    for(c = 0;c < file[0].ToString().Length;c++)
+                    {
+                        
+                        if(file[0].ToString()[c].CompareTo(',') != 0)
+                        {
+                            temp = temp + file[0].ToString()[c];
+                        }
+                        else
+                        {
+                            //Hit a csv spot
+                            chefPosWords.Add(temp);
+                            temp = "";
+                        }
+                    }
+                    chefPosWords.Add(temp);
+                }
+
+                
+                if(UnityEngine.Random.Range(0,10) < 6)
+                {
+                    c = UnityEngine.Random.Range(0,chefPosWords.Count);
+                    text.text = chefPosWords[c];
+                }
+
+                te = text.GetComponent<TextEffect>();
+
+
+                if(te != null)
+                {
+                    te.StopAllEffects();
+                    te.Refresh();
+                    te.StartManualEffect("green");
+                    
+                }
+                else
+                {
+                    Debug.LogError("Bad Jeer TE is NULL!");
+                }
+                
+
+
+                break;
+
+            case ChefVals.CV_NEG:
+               
+                if(chefNegWords.Count == 0)
+                {
+                    //Load it
+                    file = Resources.LoadAll("Chef/Jeers Bad",typeof(TextAsset));
+                    //file[0] = Good!,Love!
+
+                    for(c = 0;c < file[0].ToString().Length;c++)
+                    {
+                        
+                        if(file[0].ToString()[c].CompareTo(',') != 0)
+                        {
+                            temp = temp + file[0].ToString()[c];
+                        }
+                        else
+                        {
+                            //Hit a csv spot
+                            chefNegWords.Add(temp);
+                            temp = "";
+                        }
+                    }
+                    chefNegWords.Add(temp);
+                }
+
+                if(UnityEngine.Random.Range(0,10) < 4)
+                {
+                    c = UnityEngine.Random.Range(0,chefNegWords.Count);
+                    text.text = chefNegWords[c];
+                }
+
+                te = text.GetComponent<TextEffect>();
+
+
+                if(te != null)
+                {
+                    te.StopAllEffects();
+                    te.Refresh();
+                    te.StartManualEffect("red");
+                }
+                else
+                {
+                    Debug.LogError("Bad Jeer TE is NULL!");
+                }
+
+                break;
+            
+            default:
+
+                Debug.Log("Chef has no state for this!");
+                break;
+        }
+    }
+
+
+
     /*
         Returns the next word or null
     */
-
     public string GetWordToWrite()
     {
         return levelHandler.GetWordToWrite();
@@ -259,7 +641,31 @@ public class UIHandler : MonoBehaviour
     }
 
     /*
+        Iterates through the elment list to find the Results Text in the current active UI elements
+        Returns the result's transform or NULL
+    */
+    public static Transform GetResultsTextFromCurrentUI()
+    {
+        Transform currentActive = GetActiveUI();
+        
+        
+        foreach(Transform element in currentActive)
+        {
+            
+            if(string.Equals(element.name,nameOfResultsBox))
+            {
+                return element;
+            }
 
+        }
+
+        return null;
+    }
+
+
+    /*
+        Recieves the name of a transform
+        Returns the named transform or NULL
     */
     public static Transform GetNamedTextFromCurrentUI(string name)
     {
@@ -275,6 +681,24 @@ public class UIHandler : MonoBehaviour
         }
 
         return null;
+    }
+
+    /*
+        Returns the current active UI's chef jeer box.
+        Returns NULL in all other cases
+    */
+    public static Transform GetChefTextFromCurrentUI()
+    {
+        Transform currentActive = GetActiveUI();
+
+        foreach(Transform element in currentActive)
+        {
+            if(string.Equals(element.name,nameOfChefBox))
+            {
+                return element;
+            }
+        }
+        return null;    
     }
 
     /*
@@ -348,7 +772,7 @@ public class UIHandler : MonoBehaviour
     {
         if(thing == null)
         {
-            Debug.LogError("Deactuvate then Activate: Given a null UI!");
+            Debug.LogError("Deactivate then Activate: Given a null UI!");
             return;
         }
 
@@ -368,17 +792,13 @@ public class UIHandler : MonoBehaviour
             return;
         }
 
-        Transform parent = thing;
-
-        while (parent != null)
-        {
-            parent.gameObject.SetActive(true);
-            parent = parent.parent;
-        }
-
         foreach (Transform child in thing.GetComponentsInChildren<Transform>(true))
         {
-            child.gameObject.SetActive(true);
+            if(child.name != "- no" && child.name != "- no2")
+            {
+                child.gameObject.SetActive(true);
+            }
+            
         }
     }
 
@@ -430,7 +850,7 @@ public class UIHandler : MonoBehaviour
         foreach(Transform element in elements)
         {
            //Debug.Log("\n"+ element.name + "\n" + thing.name);
-           if (element == thing || element.IsChildOf(thing.transform) || string.Equals(element.name,"Background - Main"))
+           if (element == thing || element.IsChildOf(thing.transform) || string.Equals(element.name,"Background - Main") || string.Equals(element.name,"Canvas"))
            {
                 continue;
            }
@@ -444,7 +864,7 @@ public class UIHandler : MonoBehaviour
         Iterates through the element array looking for the named canvas.
         Returns the canvas or null
     */
-    public Transform GetTransformByName(string name)
+    public static Transform GetTransformByName(string name)
     {
         if(name == null)
         {
@@ -455,14 +875,118 @@ public class UIHandler : MonoBehaviour
         foreach(Transform element in elements)
         {
             //Debug.Log(element.name);
-
             if(string.Equals(element.name,name))
+            {              
                 return element;
+            }
+               
         }
             
 
         return null;
     }
 
+    public static Transform GetSliderTextTransform()
+    {
+        if(sliderTransform != null)
+        {
+            return sliderTransform;
+        }
+
+        foreach(Transform element in elements)
+        {
+            if(String.Equals(element.name,"Slider Text"))
+            {
+                sliderTransform = element;
+                return element;
+            }
+        }
+
+        return null;
+    }
+
+    public static Slider GetSlider()
+    {
+        if(slider != null)
+        {
+            return slider;
+        }
+
+        foreach(Transform element in elements)
+        {
+            if(string.Equals(element.name,nameOfSlider))
+            {
+                slider = element.GetComponent<Slider>();
+                return slider;
+            }
+        }
+
+        return null;
+    }
+
+    public static bool IsCustom()
+    {
+        return LevelHandler.GetCustom();
+    }
+
+    public static string GetCustomLevelName()
+    {
+        return nameCustomLevel;
+    }
+
+    public static void ShutOffAlerts()
+    {
+        Transform trans = null;
+        trans = GetTransformByName("- no2");
+
+        if(trans != null)
+        {
+            trans.gameObject.SetActive(false);
+        }
+
+        trans = GetTransformByName("- no");
+
+        if(trans != null)
+        {
+            trans.gameObject.SetActive(false);
+        }
+    }
+
+    public static void AlertNoSave()
+    {
+        Transform trans = null;
+        trans = GetTransformByName("- no2");
+
+        if(trans != null)
+        {
+            //self.ReturnToLevelSelect();
+            trans.gameObject.SetActive(true);
+        }
+        else
+        {
+            Debug.LogError("Failed to find - no2");
+        }
+    }
+
+    public static void AlertNoCustomLevel()
+    {
+        Transform trans = null;
+        trans = GetTransformByName("- no");
+
+        if(trans != null)
+        {
+            self.ReturnToLevelSelect();
+            trans.gameObject.SetActive(true);
+        }
+        else
+        {
+            Debug.LogError("Failed to find the AlertNoCustomLevel transform!");
+        }
+    }
+
+    public static string GetFilePathCustomLevel()
+    {
+        return filePath;
+    }
 
 }
