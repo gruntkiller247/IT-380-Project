@@ -65,6 +65,7 @@ public class InputHandler : MonoBehaviour
         Transform trans;
         UnityEngine.Object[]  temp = null;
         TextAsset asset;
+        string path = "";
 
         trans = UIHandler.GetTypingTextFromCurrentUI();
 
@@ -83,12 +84,11 @@ public class InputHandler : MonoBehaviour
 
                 //Legally, this should be done by the Level Handler, but shit was wonky when I wrote this! - ME
                 //text.text = UIHandler.GetAllWordsInLevel();
-                temp = Resources.LoadAll("Levels/" + UIHandler.GetCustomLevelName(),typeof(TextAsset));
-                //Debug.Log(temp[0].ToString());
+                path = UIHandler.GetFilePathCustomLevel();
 
-                if(temp.Length != 0)
+                if(File.Exists(path))
                 {
-                    text.text = temp[0].ToString();
+                    text.text = File.ReadAllText(path);
                     colorlessText = text.text;
                 }
                 else
@@ -335,6 +335,9 @@ public class InputHandler : MonoBehaviour
 
         missedChars = 0;
         inputStartTime = 0;
+
+        text.text = "";
+        colorlessText = "";
 
     }
 

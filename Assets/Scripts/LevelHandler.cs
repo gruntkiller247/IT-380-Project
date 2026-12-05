@@ -1,6 +1,7 @@
 using System.Linq;
 using UnityEngine;
 using System.Collections.Generic;
+using System.IO;
 
 public class LevelHandler : MonoBehaviour
 {
@@ -102,6 +103,7 @@ public class LevelHandler : MonoBehaviour
         int c = 0;
         string temp = "";
         List<string> wordList = new List<string>();
+        string path = "";
         
 
         if(levelName == null)
@@ -111,7 +113,7 @@ public class LevelHandler : MonoBehaviour
         }
         else if(levelName == "custom")
         {
-            Debug.Log("Level Editor is starting!");
+            //Debug.Log("Level Editor is starting!");
             /*
             Debug.Log(UIHandler.GetCustomLevelName() +".txt");
 
@@ -154,7 +156,22 @@ public class LevelHandler : MonoBehaviour
         else
         {
             levelText = Resources.LoadAll("Levels/" + levelName,typeof(TextAsset));
+            path = UIHandler.GetFilePathCustomLevel();// + levelName + ".txt";
 
+            if(File.Exists(path) == false)
+            {
+                Debug.Log(path);
+                Debug.LogError("Failed to load the levelText file!");
+                UIHandler.AlertNoCustomLevel();
+                return;
+            }
+            else
+            {
+                wordList = new List<string>(File.ReadAllText(path).Split(","));
+                words = wordList.ToArray();
+            }
+
+            /*
             if(levelText == null)
             {
                 Debug.LogError("Failed to load the levelText file!");
@@ -194,7 +211,7 @@ public class LevelHandler : MonoBehaviour
                 return;
             }
 
-
+            */
         }
         
         inLevel = true;

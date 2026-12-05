@@ -275,14 +275,21 @@ public class UIHandler : MonoBehaviour
 
         foreach(string word in words)
         {
+            if(word.Length == 0)
+            {
+                Debug.Log("WORD LENGTH WAS 0! SKIPPING!");
+                continue;
+            }
             final = final + word + ",";
             count++;
         }
-        final = final.Substring(0,final.Length-1);
+        if(final.Length > 1)
+            final = final.Substring(0,final.Length-1);
 
-        if(count <= 1)
+        if(count <= 1 || count > final.Length)
         {
             Debug.Log("Cannot save level, edge case of size!");
+            Debug.Log("Count: " + count + "\nfinal: " + final +"finalLength: " + final.Length);
             AlertNoSave();
             return;
         }
@@ -314,7 +321,7 @@ public class UIHandler : MonoBehaviour
         }
         Debug.Log("Level Saved Successfully!");
         ShutOffAlerts();
-        Debug.Log("");
+        //Debug.Log("");
         
     }
 
@@ -975,6 +982,11 @@ public class UIHandler : MonoBehaviour
         {
             Debug.LogError("Failed to find the AlertNoCustomLevel transform!");
         }
+    }
+
+    public static string GetFilePathCustomLevel()
+    {
+        return filePath;
     }
 
 }
