@@ -68,6 +68,7 @@ public class InputHandler : MonoBehaviour
         string path = "";
 
         trans = UIHandler.GetTypingTextFromCurrentUI();
+        //Debug.Log(isLevelEditor);
 
         if(isLevelEditor == true)
         {
@@ -345,8 +346,10 @@ public class InputHandler : MonoBehaviour
     {
         inUse = true;
 
+        //Debug.Log(UIHandler.IsCustom());
         if(UIHandler.IsCustom() == false)
         {
+            //Debug.Log("AA");
             needUpdateWord = true;
             uiUpdated = true;  
 

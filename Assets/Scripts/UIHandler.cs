@@ -209,6 +209,7 @@ public class UIHandler : MonoBehaviour
 
     public void ToSunnySideEggs()
     {
+        //Debug.Log("ASDASDASDASASASDASD");
         DeactivateThenActivate(GetTransformByName("Level sunnyEggs"));
         StartLevel("SunnySideEggs " + levelDifficulty.ToString());
     }

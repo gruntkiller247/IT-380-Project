@@ -58,7 +58,9 @@ public class LevelHandler : MonoBehaviour
         if(inLevel == true)
         {
             if(index-1 < words.Length)
+            {
                 return words[index-1];
+            } 
             else
             {
                 //Debug.Log("Ran out of words to write! Returning Null!");
@@ -156,7 +158,7 @@ public class LevelHandler : MonoBehaviour
         else
         {
             levelText = Resources.LoadAll("Levels/" + levelName,typeof(TextAsset));
-            path = UIHandler.GetFilePathCustomLevel();// + levelName + ".txt";
+            path = Application.dataPath + "/Resources/Levels/" + levelName + ".txt";// + levelName + ".txt";
 
             if(File.Exists(path) == false)
             {
@@ -167,6 +169,7 @@ public class LevelHandler : MonoBehaviour
             }
             else
             {
+                //Debug.Log(path);
                 wordList = new List<string>(File.ReadAllText(path).Split(","));
                 words = wordList.ToArray();
             }
@@ -214,6 +217,7 @@ public class LevelHandler : MonoBehaviour
             */
         }
         
+        //Debug.Log(isCustom);
         inLevel = true;
 
         
