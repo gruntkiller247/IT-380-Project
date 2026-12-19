@@ -220,6 +220,12 @@ public class UIHandler : MonoBehaviour
         StartLevel("Level 1 " + levelDifficulty.ToString());
     }
 
+    public void ToLevelCream()
+    {
+        DeactivateThenActivate(GetTransformByName("Level Cream"));
+        StartLevel("cream " + levelDifficulty.ToString());
+    }
+
     public void ToCustomLevel()
     {
         DeactivateThenActivate(GetTransformByName("Actual Custom Level"));
@@ -896,7 +902,7 @@ public class UIHandler : MonoBehaviour
 
         foreach(Transform element in elements)
         {
-            if(String.Equals(element.name,"Slider Text"))
+            if(string.Equals(element.name,"Slider Text"))
             {
                 sliderTransform = element;
                 return element;
