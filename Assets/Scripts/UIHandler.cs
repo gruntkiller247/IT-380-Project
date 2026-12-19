@@ -64,6 +64,7 @@ public class UIHandler : MonoBehaviour
         }
         else
         {
+            Debug.LogError("DUPLICATE UIHANDLER FOUND!");
             Destroy(this);
         }
 
@@ -97,7 +98,7 @@ public class UIHandler : MonoBehaviour
             }
         }
 
-        filePath = Application.dataPath + "/Resources/Levels/" + nameCustomLevel + ".txt";
+        filePath = Path.Combine(Application.persistentDataPath,"Levels", nameCustomLevel + ".txt");
 
        
 
@@ -253,6 +254,7 @@ public class UIHandler : MonoBehaviour
         List<string> words;
         string final = "";
         int count = 0;
+        string directory;
 
         if(filePath == null)
         {
@@ -300,6 +302,16 @@ public class UIHandler : MonoBehaviour
             AlertNoSave();
             return;
         }
+         
+        
+        directory = Path.GetDirectoryName(filePath);
+        
+        if(!Directory.Exists(directory))
+        {
+            Directory.CreateDirectory(directory);
+        }
+        
+
 
         try
         {

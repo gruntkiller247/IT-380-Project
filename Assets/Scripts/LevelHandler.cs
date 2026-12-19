@@ -106,73 +106,55 @@ public class LevelHandler : MonoBehaviour
         string temp = "";
         List<string> wordList = new List<string>();
         string path = "";
-        
+        string contents;
+        TextAsset levelAsset;
+
+        index = 0;
+        Debug.Log("START LEVEL HANDLER: " + levelName);
 
         if(levelName == null)
         {
             Debug.LogError("Illegel level name given! No level can start!");
             return;
         }
-        else if(levelName == "custom")
+        else if(levelName == "customLevel" || levelName == "custom")
         {
             //Debug.Log("Level Editor is starting!");
-            /*
-            Debug.Log(UIHandler.GetCustomLevelName() +".txt");
+            Debug.Log("Loading custom level from: " + path);
+            path = UIHandler.GetFilePathCustomLevel();
 
-            levelText = Resources.LoadAll("Levels/" + UIHandler.GetCustomLevelName() + ".txt", typeof(TextAsset));
-
-            if(levelText == null)
+            if (!File.Exists(path))
             {
-                Debug.LogError("Failed to load the custom levelText File!");
-                return;
-            }
-            else if(levelText.Length == 0)
-            {
-                Debug.LogError("levelText length is 0!");
+                Debug.LogError("Custom level file not found: " + path);
+                UIHandler.AlertNoCustomLevel();
                 return;
             }
 
+            contents = File.ReadAllText(path);
 
-            for (c = 0; c < levelText.Length; c++)
-            {
-                //Debug.Log(levelText[0].ToString()[c]);
-                if(levelText[0].ToString()[c].CompareTo(',') != 0)
-                {
-                    temp = temp + levelText[0].ToString()[c];
-                }
-                else
-                {
-                    //Hit a csv spot
-                    //words[c] = temp;
-                    wordList.Add(temp);
-                    temp = "";
-                }
-            }
-            wordList.Add(temp);
+            wordList = new List<string>(contents.Split(','));
 
             words = wordList.ToArray();
-            */
+
+            Debug.Log("Loaded custom level from: " + path);
+            Debug.Log("Custom words: " + string.Join(", ", words));
 
             isCustom = true;
         }
         else
         {
-            levelText = Resources.LoadAll("Levels/" + levelName,typeof(TextAsset));
-            path = Application.dataPath + "/Resources/Levels/" + levelName + ".txt";// + levelName + ".txt";
+            levelAsset = Resources.Load<TextAsset>("Levels/" + levelName);
 
-            if(File.Exists(path) == false)
+            if (levelAsset == null)
             {
-                Debug.Log(path);
-                Debug.LogError("Failed to load the levelText file!");
+                Debug.LogError("Failed to load level: " + levelName);
                 UIHandler.AlertNoCustomLevel();
                 return;
             }
-            else
-            {
-                //Debug.Log(path);
-                wordList = new List<string>(File.ReadAllText(path).Split(","));
-                words = wordList.ToArray();
-            }
+
+            wordList = new List<string>(levelAsset.text.Split(','));
+
+            words = wordList.ToArray();
 
             /*
             if(levelText == null)

@@ -333,7 +333,10 @@ public class InputHandler : MonoBehaviour
         missedChars = 0;
         inputStartTime = 0;
 
-        text.text = "";
+        if (text != null)
+        {
+            text.text = "";
+        }
         colorlessText = "";
 
     }
